@@ -8,6 +8,7 @@ import { SignInScreen } from './src/screens/SignInScreen';
 import { SignUpScreen } from './src/screens/SignUpScreen';
 import { ArticlesListScreen } from './src/screens/ArticlesListScreen';
 import { ArticleDetailScreen } from './src/screens/ArticleDetailScreen';
+
 import 'react-native-get-random-values';
 
 
@@ -46,12 +47,12 @@ function AppNavigator() {
             <Stack.Screen
               name="ArticlesList"
               component={ArticlesListScreen}
-              options={{ title: 'Articles' }}
+              options={{ headerShown: false, }}
             />
             <Stack.Screen
               name="ArticleDetail"
               component={ArticleDetailScreen}
-              options={{ title: 'Détail Article' }}
+              options={{ headerShown: false, }}
             />
           </>
         ) : (
@@ -60,12 +61,12 @@ function AppNavigator() {
             <Stack.Screen
               name="SignIn"
               component={SignInScreen}
-              options={{ title: 'Connexion' }}
+              options={{ headerShown: false, }}
             />
             <Stack.Screen
               name="SignUp"
               component={SignUpScreen}
-              options={{ title: 'Inscription' }}
+              options={{ headerShown: false, }}
             />
           </>
         )}

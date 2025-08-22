@@ -3,6 +3,8 @@ import {
   SignUpCommand,
   InitiateAuthCommand,
   GetUserCommand,
+  ForgotPasswordCommand,
+  ConfirmForgotPasswordCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { AWS_CONFIG } from '../config/aws';
 import { User } from '../types';
@@ -50,14 +52,13 @@ class CognitoService {
       });
 
       const response = await this.client.send(command);
-      
+
       if (!response.AuthenticationResult?.IdToken) {
         throw new Error('Authentification échouée');
       }
 
       const { IdToken, AccessToken, RefreshToken } = response.AuthenticationResult;
 
-      // Décoder le token pour obtenir les informations utilisateur
       const tokenPayload = this.decodeJWT(IdToken);
 
       return {
@@ -80,7 +81,7 @@ class CognitoService {
       });
 
       const response = await this.client.send(command);
-      
+
       if (!response.UserAttributes) {
         return null;
       }
@@ -106,11 +107,39 @@ class CognitoService {
 
   async signOut(): Promise<void> {
     try {
-      // Note: AWS Cognito ne nécessite pas toujours un appel explicite de déconnexion
-      // pour les tokens JWT, mais on peut l'implémenter si nécessaire
       console.log('User signed out');
     } catch (error) {
       console.error('SignOut error:', error);
+    }
+  }
+
+  // 🔹 Nouvelle méthode : demander un reset
+  async forgotPassword(email: string): Promise<void> {
+    try {
+      const command = new ForgotPasswordCommand({
+        ClientId: AWS_CONFIG.userPoolClientId,
+        Username: email,
+      });
+      await this.client.send(command);
+    } catch (error) {
+      console.error('ForgotPassword error:', error);
+      throw this.handleError(error);
+    }
+  }
+
+  // 🔹 Nouvelle méthode : confirmer le reset
+  async confirmForgotPassword(email: string, code: string, newPassword: string): Promise<void> {
+    try {
+      const command = new ConfirmForgotPasswordCommand({
+        ClientId: AWS_CONFIG.userPoolClientId,
+        Username: email,
+        ConfirmationCode: code,
+        Password: newPassword,
+      });
+      await this.client.send(command);
+    } catch (error) {
+      console.error('ConfirmForgotPassword error:', error);
+      throw this.handleError(error);
     }
   }
 
@@ -146,7 +175,7 @@ class CognitoService {
     if (error.name === 'TooManyRequestsException') {
       return new Error('Trop de tentatives. Réessayez plus tard');
     }
-    
+
     return new Error(error.message || 'Une erreur est survenue');
   }
 }
